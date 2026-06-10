@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Игровые механики в HTML: лонгрид для вдохновения</title>
+  <style>
+    :root {
+      --bg: #f7f3ea;
+      --paper: #fffaf0;
+      --ink: #2c261d;
+      --muted: #716658;
+      --line: rgba(71, 54, 33, .16);
+      --accent: #b86b3c;
+      --accent2: #6f8f72;
+      --accent3: #6b7aa8;
+      --shadow: 0 18px 50px rgba(55, 38, 20, .12);
+      --radius: 24px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(184,107,60,.16), transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(111,143,114,.18), transparent 35%),
+        linear-gradient(180deg, #fbf7ef, var(--bg));
+      line-height: 1.55;
+    }
+
+    a { color: inherit; }
+    .wrap { width: min(1160px, calc(100% - 32px)); margin: 0 auto; }
+
+    .hero {
+      min-height: 72vh;
+      display: grid;
+      align-items: center;
+      padding: 54px 0 34px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero:before, .hero:after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(2px);
+      opacity: .5;
+      z-index: -1;
+    }
+    .hero:before { width: 280px; height: 280px; background: rgba(184,107,60,.18); right: 4%; top: 16%; }
+    .hero:after { width: 220px; height: 220px; background: rgba(107,122,168,.15); left: 8%; bottom: 10%; }
+    .eyebrow {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.55);
+      color: var(--muted);
+      font-size: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    h1 {
+      font-size: clamp(42px, 8vw, 88px);
+      line-height: .94;
+      letter-spacing: -.055em;
+      margin: 24px 0 24px;
+      max-width: 980px;
+    }
+    .lead {
+      font-size: clamp(18px, 2vw, 24px);
+      color: var(--muted);
+      max-width: 790px;
+      margin-bottom: 30px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font: inherit;
+      cursor: pointer;
+      background: var(--ink);
+      color: #fffaf0;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 12px 25px rgba(44,38,29,.16);
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(44,38,29,.2); }
+    .btn.secondary { background: rgba(255,250,240,.8); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+    .btn.small { padding: 9px 13px; font-size: 14px; box-shadow: none; }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(247, 243, 234, .82);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .nav-inner {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 12px 0;
+      scrollbar-width: none;
+    }
+    .nav-inner::-webkit-scrollbar { display: none; }
+    .nav a {
+      white-space: nowrap;
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .nav a:hover { background: rgba(255,250,240,.9); color: var(--ink); }
+
+    section { padding: 58px 0; }
+    .section-head { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 24px; }
+    h2 {
+      font-size: clamp(30px, 4vw, 54px);
+      line-height: 1;
+      letter-spacing: -.04em;
+      margin: 0;
+    }
+    .sub { color: var(--muted); max-width: 760px; font-size: 18px; }
+
+    .card {
+      background: rgba(255,250,240,.86);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .grid { display: grid; gap: 18px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .prompt-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: start;
+      background: #fffdf6;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+    }
+    pre {
+      white-space: pre-wrap;
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.55;
+      color: #362f24;
+    }
+    .copy-status { color: var(--accent2); font-size: 14px; min-height: 20px; margin-top: 8px; }
+
+    .mini-title {
+      font-size: 20px;
+      margin: 0 0 8px;
+      letter-spacing: -.02em;
+    }
+    .tagline { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(184,107,60,.1);
+      color: #734325;
+      font-size: 13px;
+    }
+
+    .demo-stage {
+      min-height: 280px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.7), rgba(255,250,240,.3)),
+        repeating-linear-gradient(45deg, rgba(44,38,29,.035), rgba(44,38,29,.035) 1px, transparent 1px, transparent 14px);
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+    }
+    .demo-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .floating-card {
+      position: absolute;
+      left: 20px;
+      top: 104px;
+      min-width: 130px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 28px rgba(44,38,29,.14);
+      text-align: center;
+      transform: translateX(0) rotate(-3deg);
+    }
+    .target-basket {
+      position: absolute;
+      right: 24px;
+      bottom: 28px;
+      width: 160px;
+      height: 86px;
+      border: 2px dashed rgba(111,143,114,.65);
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      color: #516b54;
+      background: rgba(111,143,114,.1);
+    }
+    .fly { animation: flyToBasket 1.1s cubic-bezier(.2,.9,.25,1) forwards; }
+    @keyframes flyToBasket {
+      0% { transform: translate(0,0) rotate(-3deg) scale(1); }
+      45% { transform: translate(42vw,-70px) rotate(9deg) scale(1.08); }
+      100% { transform: translate(calc(100vw - 260px), 112px) rotate(0) scale(.72); opacity: .2; }
+    }
+
+    .scene-box { display: none; min-height: 220px; border-radius: 18px; padding: 20px; border: 1px solid var(--line); background: rgba(255,255,255,.55); }
+    .scene-box.active { display: grid; align-content: center; animation: fadeScene .35s ease; }
+    @keyframes fadeScene { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .scene-visual { font-size: 56px; margin-bottom: 10px; }
+
+    .sortable { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .drag-card {
+      padding: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      cursor: grab;
+      user-select: none;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(44,38,29,.08);
+    }
+    .drag-card:active { cursor: grabbing; }
+    .dropzone {
+      min-height: 82px;
+      padding: 10px;
+      border: 2px dashed rgba(107,122,168,.5);
+      border-radius: 18px;
+      background: rgba(107,122,168,.08);
+    }
+    .dropzone.correct { background: rgba(111,143,114,.16); border-color: rgba(111,143,114,.75); }
+
+    .maze {
+      display: grid;
+      grid-template-columns: repeat(7, 34px);
+      gap: 5px;
+      justify-content: center;
+      margin: 8px 0 12px;
+    }
+    .cell {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.65);
+      border: 1px solid var(--line);
+      font-size: 17px;
+    }
+    .wall { background: rgba(44,38,29,.16); }
+    .hero-cell { background: rgba(184,107,60,.22); border-color: rgba(184,107,60,.55); }
+    .goal { background: rgba(111,143,114,.22); border-color: rgba(111,143,114,.55); }
+
+    .flip-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .flip-card {
+      height: 98px;
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%; height: 100%;
+      transition: transform .5s;
+      transform-style: preserve-3d;
+    }
+    .flip-card.open .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      backface-visibility: hidden;
+      padding: 10px;
+      text-align: center;
+    }
+    .flip-front { background: #fff; }
+    .flip-back { background: rgba(111,143,114,.16); transform: rotateY(180deg); }
+
+    .hotspot-stage {
+      min-height: 300px;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 20% 80%, rgba(111,143,114,.25), transparent 20%),
+        radial-gradient(circle at 85% 18%, rgba(184,107,60,.23), transparent 18%),
+        linear-gradient(145deg, #fffdf6, #eee2cf);
+    }
+    .hotspot-label { position: absolute; left: 18px; top: 18px; color: var(--muted); font-size: 14px; }
+    .object {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 72px; height: 72px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.75);
+      border: 1px solid var(--line);
+      font-size: 36px;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .object:hover { transform: scale(1.08) rotate(-2deg); background: #fff; }
+    .tooltip {
+      position: absolute;
+      left: 18px; bottom: 18px;
+      max-width: calc(100% - 36px);
+      padding: 12px 14px;
+      background: rgba(255,250,240,.92);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(44,38,29,.12);
+      color: var(--ink);
+      display: none;
+    }
+    .tooltip.show { display: block; animation: fadeScene .25s ease; }
+
+    .roulette-wrap { display: grid; place-items: center; gap: 12px; }
+    .wheel {
+      width: 190px; height: 190px;
+      border-radius: 50%;
+      border: 8px solid rgba(44,38,29,.12);
+      background: conic-gradient(
+        rgba(184,107,60,.33) 0 60deg,
+        rgba(111,143,114,.35) 60deg 120deg,
+        rgba(107,122,168,.35) 120deg 180deg,
+        rgba(184,107,60,.2) 180deg 240deg,
+        rgba(111,143,114,.25) 240deg 300deg,
+        rgba(107,122,168,.24) 300deg 360deg
+      );
+      display: grid;
+      place-items: center;
+      transition: transform 1.25s cubic-bezier(.12,.75,.22,1);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 14px 28px rgba(44,38,29,.12);
+    }
+    .wheel span { background: rgba(255,250,240,.88); border-radius: 999px; padding: 10px 14px; border: 1px solid var(--line); }
+
+    .assets-table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 18px; font-size: 15px; }
+    .assets-table th, .assets-table td { padding: 13px 12px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+    .assets-table th { background: rgba(44,38,29,.06); color: var(--ink); }
+    .assets-table tr:last-child td { border-bottom: 0; }
+    .assets-table td:nth-child(3) { color: var(--accent); white-space: nowrap; }
+
+    .mechanic-list { counter-reset: mech; display: grid; gap: 16px; }
+    .mechanic {
+      counter-increment: mech;
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255,250,240,.72);
+    }
+    .mechanic:before {
+      content: counter(mech);
+      width: 44px; height: 44px;
+      display: grid; place-items: center;
+      border-radius: 16px;
+      background: rgba(184,107,60,.13);
+      color: #7b4728;
+      font-size: 18px;
+    }
+    .mechanic h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.02em; }
+    .mechanic p { margin: 0 0 9px; color: var(--muted); }
+    .mechanic .asset-note { margin: 9px 0 0; font-size: 14px; color: var(--ink); }
+
+    .code-note {
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      background: rgba(184,107,60,.08);
+      border-radius: 14px;
+      color: #4a3525;
+      margin: 18px 0;
+    }
+
+    footer { padding: 44px 0 70px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
+      .prompt-box { grid-template-columns: 1fr; }
+      .sortable { grid-template-columns: 1fr; }
+      .flip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mechanic { grid-template-columns: 1fr; }
+      .assets-table { font-size: 14px; }
+      .assets-table th:nth-child(4), .assets-table td:nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow"><span class="dot"></span> HTML как игровая площадка</div>
+      <h1>Какие игровые механики можно реализовать в обычном HTML</h1>
+      <p class="lead">Лонгрид для вдохновения: кнопки, ссылки, карточки, сцены, летающие объекты, лабиринты, инвентарь, сортировки, мини-карты и другие приёмы, из которых можно собрать интерактивное упражнение, игру, квест, тренажёр или промо-страницу.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#prompt">Начать с промпта</a>
+        <a class="btn secondary" href="#demos">Посмотреть демо</a>
+        <a class="btn secondary" href="#mechanics">Каталог механик</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a href="#prompt">Промпт</a>
+      <a href="#idea">Главная идея</a>
+      <a href="#demos">Демо</a>
+      <a href="#mechanics">Механики</a>
+      <a href="#assets">Ассеты</a>
+      <a href="#constructor">Как собирать</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="prompt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Промпт для создания «Своей игры»</h2>
+          <p class="sub">Можно начать с классической механики: поле категорий, вопросы на баллы, команды, счёт, таймер, финальный экран. Это хороший первый проект, потому что в нём уже есть почти всё: кнопки, состояния, счётчики, переходы, модальные окна и логика ответа.</p>
+        </div>
+
+        <div class="card">
+          <div class="prompt-box">
+            <pre id="svoyaPrompt">Ты опытный методист, сценарист образовательных игр и frontend-разработчик.
+
+Создай один автономный HTML-файл с интерактивной игрой в формате «Своя игра» на тему [укажите тему].
+
+Требования к игре:
+1. Внутри одного файла должны быть HTML, CSS и JavaScript.
+2. Игра должна открываться локально в браузере без сервера и внешних библиотек.
+3. Сделай стартовый экран с названием, короткими правилами и кнопкой «Начать игру».
+4. Сделай игровое поле: 5 категорий по 5 вопросов, стоимость вопросов 100, 200, 300, 400, 500 баллов.
+5. Добавь режим для 2–4 команд: названия команд можно ввести на старте.
+6. Добавь счётчики баллов для каждой команды и подсветку текущей команды.
+7. При выборе вопроса открывается модальное окно с заданием, вариантами ответа или полем ввода.
+8. После ответа показывай правильный ответ и короткое объяснение.
+9. Если команда ответила верно, прибавляй баллы. Если неверно, предложи передать вопрос следующей команде или закрыть вопрос.
+10. Использованные вопросы должны становиться неактивными.
+11. Добавь таймер на вопрос: 30/60/90 секунд, значение можно выбрать на старте.
+12. Добавь финальный экран с победителем и итоговой таблицей.
+13. Дизайн сделай современным, адаптивным для компьютера и телефона.
+14. Интерфейс должен быть на русском языке.
+15. В коде подготовь массив questions, чтобы я мог легко заменить категории, вопросы, ответы и объяснения.
+
+Тема игры: [тема]
+Аудитория: [кто будет играть]
+Стиль оформления: [например: космос, детектив, ретро-игра, магическая школа, лаборатория, офисный квест]
+Сложность: [лёгкая / средняя / сложная]
+
+Сначала спроектируй структуру данных для вопросов, затем напиши полный готовый HTML-код.</pre>
+            <div>
+              <button class="btn small" onclick="copyPrompt()">Скопировать промпт</button>
+              <div class="copy-status" id="copyStatus"></div>
+            </div>
+          </div>
+          <div class="code-note">Этот промпт можно превратить в шаблон: менять тему, аудиторию, стиль оформления, количество команд и сложность. Главное — просить один автономный HTML-файл и заранее требовать понятную структуру массива с вопросами.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="idea">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>HTML может притворяться игрой</h2>
+          <p class="sub">Не обязательно делать полноценную игру на движке. Часто достаточно сцены, отдельных объектов, классов анимации и небольшой логики на JavaScript. Страница начинает реагировать на действие человека: карточка улетает, дверь открывается, лабиринт двигается, сундук выдаёт предмет, сцена меняется.</p>
+        </div>
+        <div class="grid three">
+          <div class="card">
+            <h3 class="mini-title">Слой 1. Сцена</h3>
+            <p class="tagline">Фон, область действия, комнаты, экраны, уровни.</p>
+            <p>Сцена может быть обычным блоком div, картинкой, SVG-картой или сеткой. Внутри неё живут объекты: карточки, двери, персонажи, монеты, кнопки, слоты.</p>
+          </div>
+          <div class="card">
+            <h3 class="mini-title">Слой 2. Объекты</h3>
+            <p class="tagline">Карточки, иконки, предметы, ответы, подсказки.</p>
+            <p>Объект может быть HTML-кнопкой, изображением, текстовым блоком, эмодзи, SVG или видео. Его можно двигать, скрывать, поворачивать, перетаскивать, менять состояние.</p>
+          </div>
+          <div class="card">
+            <h3 class="mini-title">Слой 3. Реакция</h3>
+            <p class="tagline">После клика, ответа, перетаскивания или победы.</p>
+            <p>JavaScript решает, что произошло: верно или нет, открыт ли следующий уровень, сколько осталось попыток, какой предмет попал в инвентарь, какую сцену показать дальше.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demos">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Небольшая демонстрация</h2>
+          <p class="sub">Ниже не готовые игры, а маленькие «кирпичики». Из таких кирпичиков потом собираются тренажёры, квесты, интерактивные лонгриды и мини-игры.</p>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3 class="mini-title">Летающий объект</h3>
+            <p class="tagline">Карточка может улетать в корзину, дверь, сундук, портал или на шкалу прогресса.</p>
+            <div class="demo-stage" id="flyStage">
+              <div class="floating-card" id="flyCard">ответ</div>
+              <div class="target-basket">цель</div>
+            </div>
+            <div class="demo-controls">
+              <button class="btn small" onclick="flyCardDemo()">Запустить</button>
+              <button class="btn small ghost" onclick="resetFlyDemo()">Сбросить</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mini-title">Смена сцен</h3>
+            <p class="tagline">Один экран превращается в другой: старт, вопрос, победа, новая комната.</p>
+            <div class="demo-stage">
+              <div class="scene-box active" data-scene="0">
+                <div class="scene-visual">🚪</div>
+                <div>Сцена 1. Закрытая дверь. Нужно действие.</div>
+              </div>
+              <div class="scene-box" data-scene="1">
+                <div class="scene-visual">🗝️</div>
+                <div>Сцена 2. Ключ найден. Можно идти дальше.</div>
+              </div>
+              <div class="scene-box" data-scene="2">
+                <div class="scene-visual">✨</div>
+                <div>Сцена 3. Финальный эффект и новая задача.</div>
+              </div>
+            </div>
+            <div class="demo-controls">
+              <button class="btn small" onclick="nextScene()">Следующая сцена</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mini-title">Перетаскивание в зоны</h3>
+            <p class="tagline">Карточки можно раскладывать по контейнерам, слотам, колонкам, корзинам.</p>
+            <div class="demo-stage">
+              <div class="sortable">
+                <div>
+                  <div class="drag-card" draggable="true" data-kind="left">карточка А</div>
+                  <div class="drag-card" draggable="true" data-kind="right">карточка Б</div>
+                  <div class="drag-card" draggable="true" data-kind="left">карточка В</div>
+                </div>
+                <div class="dropzone" data-accept="left">Зона 1</div>
+                <div class="dropzone" data-accept="right">Зона 2</div>
+              </div>
+            </div>
+            <div class="demo-controls">
+              <button class="btn small ghost" onclick="resetDragDemo()">Вернуть карточки</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mini-title">Мини-лабиринт</h3>
+            <p class="tagline">Игрок двигается по сетке. Некоторые клетки закрыты, некоторые открываются после ответа.</p>
+            <div class="demo-stage">
+              <div class="maze" id="maze"></div>
+              <div class="demo-controls" style="justify-content:center">
+                <button class="btn small" onclick="moveHero(0,-1)">↑</button>
+                <button class="btn small" onclick="moveHero(-1,0)">←</button>
+                <button class="btn small" onclick="moveHero(1,0)">→</button>
+                <button class="btn small" onclick="moveHero(0,1)">↓</button>
+              </div>
+              <p class="tagline" id="mazeStatus" style="text-align:center;margin-top:12px">Дойдите до зелёной клетки.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mini-title">Переворачивающиеся карточки</h3>
+            <p class="tagline">Формат для самопроверки, memory, терминов, определений, парных смыслов.</p>
+            <div class="demo-stage">
+              <div class="flip-grid">
+                <div class="flip-card" onclick="this.classList.toggle('open')"><div class="flip-inner"><div class="flip-front">вопрос</div><div class="flip-back">ответ</div></div></div>
+                <div class="flip-card" onclick="this.classList.toggle('open')"><div class="flip-inner"><div class="flip-front">термин</div><div class="flip-back">значение</div></div></div>
+                <div class="flip-card" onclick="this.classList.toggle('open')"><div class="flip-inner"><div class="flip-front">пример</div><div class="flip-back">правило</div></div></div>
+                <div class="flip-card" onclick="this.classList.toggle('open')"><div class="flip-inner"><div class="flip-front">код</div><div class="flip-back">ключ</div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mini-title">Hot spots на сцене</h3>
+            <p class="tagline">Кликабельные объекты на картинке: подсказки, задания, секреты, предметы.</p>
+            <div class="hotspot-stage">
+              <div class="hotspot-label">Нажмите на предметы</div>
+              <button class="object" style="left: 18%; top: 42%;" onclick="showTip('Сундук может хранить бонус, следующий вопрос или фрагмент кода.')">📦</button>
+              <button class="object" style="left: 58%; top: 24%;" onclick="showTip('Книга может открывать правило, справку, историю или подсказку.')">📖</button>
+              <button class="object" style="left: 72%; top: 62%;" onclick="showTip('Ключ может появляться только после серии правильных действий.')">🗝️</button>
+              <div class="tooltip" id="tipBox">Подсказка появится здесь.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mini-title">Рулетка</h3>
+            <p class="tagline">Случайный выбор темы, задания, бонуса, персонажа или условия раунда.</p>
+            <div class="demo-stage roulette-wrap">
+              <div class="wheel" id="wheel"><span>раунд</span></div>
+              <button class="btn small" onclick="spinWheel()">Крутить</button>
+              <div class="tagline" id="wheelText">Выпадет случайное испытание.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mini-title">Инвентарь и открытие</h3>
+            <p class="tagline">Предметы появляются после действий и разрешают новые действия.</p>
+            <div class="demo-stage">
+              <p>Соберите ключ, а потом откройте дверь.</p>
+              <div class="pill-row" id="inventory"><span class="pill">инвентарь пуст</span></div>
+              <div class="demo-controls">
+                <button class="btn small" onclick="takeKey()">Получить ключ</button>
+                <button class="btn small ghost" onclick="openDoor()">Открыть дверь</button>
+              </div>
+              <p id="doorStatus" class="tagline">Дверь пока закрыта.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mechanics">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Каталог механик</h2>
+          <p class="sub">Каждую механику можно использовать отдельно, но лучше они работают в связках. Например: карта + сцены + инвентарь + летающие карточки. Или: рулетка + таймер + сортировка + финальный экран.</p>
+        </div>
+
+        <div class="mechanic-list">
+          <article class="mechanic"><div><h3>Летающие объекты</h3><p>Карточки, буквы, монеты, ответы, свитки, предметы вылетают, падают, возвращаются, исчезают, залетают в цель.</p><p class="asset-note">Ассеты: 3–8 PNG/WebP-объектов, 1 фон, по желанию дым/искры.</p></div></article>
+          <article class="mechanic"><div><h3>Перестановки и сортировки</h3><p>Пользователь меняет элементы местами, собирает порядок, раскладывает карточки по колонкам или контейнерам.</p><p class="asset-note">Ассеты: можно без картинок; достаточно карточек HTML. Для красоты — 1 фон и 2–4 иконки зон.</p></div></article>
+          <article class="mechanic"><div><h3>Много сцен</h3><p>Страница состоит из экранов: вход, комната, задание, объяснение, бонус, финал. Сцены сменяют друг друга после действий.</p><p class="asset-note">Ассеты: 3–10 фонов или иллюстраций сцен, набор кнопок/иконок.</p></div></article>
+          <article class="mechanic"><div><h3>Лабиринт</h3><p>Игрок двигается по сетке или карте. Проходы открываются после правильных ответов, тупики дают подсказки или дополнительные задания.</p><p class="asset-note">Ассеты: можно сделать на CSS-сетке. Для стильной версии — плитки пола/стены, герой, дверь, цель.</p></div></article>
+          <article class="mechanic"><div><h3>Карта с точками</h3><p>На карте есть станции, острова, комнаты, планеты, этажи. Новые точки открываются постепенно.</p><p class="asset-note">Ассеты: 1 большая карта, 5–30 маркеров, 3–6 состояний маркера: закрыто, доступно, пройдено, бонус.</p></div></article>
+          <article class="mechanic"><div><h3>Инвентарь</h3><p>Пользователь получает предметы и потом применяет их: ключ открывает дверь, фонарик подсвечивает область, билет запускает поезд.</p><p class="asset-note">Ассеты: 5–15 иконок предметов, панель инвентаря, 2–5 объектов, которые можно открыть.</p></div></article>
+          <article class="mechanic"><div><h3>Клик по объектам</h3><p>На сцене много предметов. Нужно нажать на правильные, найти ошибку, открыть подсказку, собрать набор.</p><p class="asset-note">Ассеты: 1 сцена, 5–20 предметов или невидимых hitbox-зон поверх картинки.</p></div></article>
+          <article class="mechanic"><div><h3>Скрытые зоны и hot spots</h3><p>Активные области появляются только при наведении, клике или после получения предмета.</p><p class="asset-note">Ассеты: 1 фон, 5–12 зон, всплывающие карточки с подсказками.</p></div></article>
+          <article class="mechanic"><div><h3>Пазл</h3><p>Картинка, схема, карта или алгоритм разбиваются на части. Пользователь собирает их в правильном порядке.</p><p class="asset-note">Ассеты: 1 изображение, нарезанное на 6–20 частей, или набор HTML-карточек.</p></div></article>
+          <article class="mechanic"><div><h3>Конвейер</h3><p>Объекты едут по экрану. Нужно быстро отправить их в нужную сторону, отметить, поймать или пропустить.</p><p class="asset-note">Ассеты: 1 фон, 10–40 карточек/объектов, 2–4 зоны обработки.</p></div></article>
+          <article class="mechanic"><div><h3>Падающие объекты</h3><p>Элементы падают сверху. Пользователь ловит нужные, избегает лишних или собирает последовательность.</p><p class="asset-note">Ассеты: 5–20 вариантов объектов, корзина/персонаж/платформа, эффекты попадания.</p></div></article>
+          <article class="mechanic"><div><h3>Стрельба ответом</h3><p>Ответ запускается как снаряд: в мишень, пропуск, монстра, правило или нужный контейнер.</p><p class="asset-note">Ассеты: 1 пусковая зона, 2–6 целей, 3–10 снарядов/ответов, эффект попадания.</p></div></article>
+          <article class="mechanic"><div><h3>Таймер</h3><p>Ограниченное время превращает обычный выбор в блиц-режим. Можно добавлять паузу, бонусное время, замедление.</p><p class="asset-note">Ассеты: можно без картинок; для красоты — шкала, песочные часы, индикатор тревоги.</p></div></article>
+          <article class="mechanic"><div><h3>Шкала здоровья или энергии</h3><p>Правильные действия дают энергию, ошибки её отнимают. Шкала может принадлежать игроку, боссу, ракете, растению.</p><p class="asset-note">Ассеты: 1–3 шкалы, 2–5 состояний персонажа/босса, эффекты удара и восстановления.</p></div></article>
+          <article class="mechanic"><div><h3>Прогресс как движение</h3><p>Вместо «7 из 10» поезд едет по маршруту, растение растёт, герой идёт по тропинке, ракета поднимается.</p><p class="asset-note">Ассеты: 1 фон-маршрут, 1 объект прогресса, 5–20 отметок пути.</p></div></article>
+          <article class="mechanic"><div><h3>Открывание замков</h3><p>Код, ключи, комбинации, серия ответов. После выполнения условия открывается дверь, сундук, архив или новый уровень.</p><p class="asset-note">Ассеты: 2–6 состояний замка/двери/сундука, кнопки кода, экран результата.</p></div></article>
+          <article class="mechanic"><div><h3>Свет, темнота, фонарик</h3><p>Видна только часть текста или сцены. Пользователь водит фонариком, ищет детали, ошибки, предметы.</p><p class="asset-note">Ассеты: 1 сцена или текстовый блок, затемняющий слой, 5–12 спрятанных объектов.</p></div></article>
+          <article class="mechanic"><div><h3>Лупа</h3><p>Область под курсором увеличивается. Подходит для поиска деталей, мелких объектов, скрытых элементов, «рукописей».</p><p class="asset-note">Ассеты: 1 изображение высокого качества, круглая рамка лупы, подсказки.</p></div></article>
+          <article class="mechanic"><div><h3>Смена состояния объекта</h3><p>Объект меняется после действия: дверь закрыта/открыта, колба пустая/полная, робот сломан/ожил.</p><p class="asset-note">Ассеты: 2–5 состояний одного объекта или один SVG, у которого меняются части.</p></div></article>
+          <article class="mechanic"><div><h3>Слоты и ячейки</h3><p>Пустые места заполняются элементами. Можно собирать формулу, фразу, алгоритм, цепочку, меню, схему.</p><p class="asset-note">Ассеты: можно без картинок. Для оформления — рамки слотов, карточки, иконки проверки.</p></div></article>
+          <article class="mechanic"><div><h3>Click-to-fill</h3><p>Удобная мобильная альтернатива drag-and-drop: сначала выбираем элемент, потом нажимаем на место.</p><p class="asset-note">Ассеты: как у слотов, но меньше требований к точности перетаскивания.</p></div></article>
+          <article class="mechanic"><div><h3>Переворачивание карточек</h3><p>Клик раскрывает оборотную сторону: вопрос/ответ, объект/свойство, термин/значение, загадка/отгадка.</p><p class="asset-note">Ассеты: можно сделать чисто HTML. Для красивой версии — рубашки карточек и 10–30 лицевых изображений.</p></div></article>
+          <article class="mechanic"><div><h3>Memory и поиск пар</h3><p>Карточки закрыты. Пользователь открывает две и ищет пары. Подходит для терминов, образов, признаков, ассоциаций.</p><p class="asset-note">Ассеты: 8–24 карточки, единая рубашка, по желанию звуки/эффекты пары.</p></div></article>
+          <article class="mechanic"><div><h3>Свайп-карточки</h3><p>Карточка уходит вправо или влево: да/нет, подходит/не подходит, выбрать категорию, отправить в корзину.</p><p class="asset-note">Ассеты: набор карточек, 2–4 зоны свайпа, индикаторы решения.</p></div></article>
+          <article class="mechanic"><div><h3>Диалоговый выбор</h3><p>Персонаж задаёт вопрос или предлагает ситуацию. Пользователь выбирает реплику, сцена отвечает.</p><p class="asset-note">Ассеты: 1–4 персонажа, 3–12 фонов, карточки реплик, эмоции персонажей.</p></div></article>
+          <article class="mechanic"><div><h3>Ветвящийся сюжет</h3><p>Ответы ведут в разные сцены. Ошибка не просто «минус балл», а другая ветка: объяснение, ловушка, обходной путь.</p><p class="asset-note">Ассеты: 5–25 сцен, 2–8 концовок, карта переходов.</p></div></article>
+          <article class="mechanic"><div><h3>Мини-карта</h3><p>Показывает, где пользователь сейчас: этаж, остров, коридор, маршрут, главы лонгрида.</p><p class="asset-note">Ассеты: маленькая карта или CSS-сетка, маркер героя, состояния точек.</p></div></article>
+          <article class="mechanic"><div><h3>Модальные события</h3><p>После действия всплывает событие: найден ключ, открыт бонус, получена ошибка, появился новый персонаж.</p><p class="asset-note">Ассеты: универсальное окно, 5–20 текстов событий, 3–6 иконок.</p></div></article>
+          <article class="mechanic"><div><h3>Достижения</h3><p>Бейджи за серии действий: без ошибок, быстро, все секреты, редкая концовка, полный набор.</p><p class="asset-note">Ассеты: 6–30 значков достижений, экран коллекции, сохранение в localStorage.</p></div></article>
+          <article class="mechanic"><div><h3>Коллекция</h3><p>Пользователь собирает предметы, страницы, наклейки, персонажей, артефакты. Это хорошо удерживает интерес.</p><p class="asset-note">Ассеты: 10–80 коллекционных объектов, пустые силуэты, экран альбома.</p></div></article>
+          <article class="mechanic"><div><h3>Случайные раунды</h3><p>Каждый запуск немного отличается: другой порядок, другой набор карточек, другая цель, случайный бонус.</p><p class="asset-note">Ассеты: чем больше база карточек, тем лучше. Минимум 20–30 элементов для ощущения вариативности.</p></div></article>
+          <article class="mechanic"><div><h3>Случайные события</h3><p>Во время прохождения появляются сюрпризы: бонус, ветер, тайная дверь, дополнительный шанс, редкий предмет.</p><p class="asset-note">Ассеты: 5–15 событий, иконки, короткие анимации.</p></div></article>
+          <article class="mechanic"><div><h3>Псевдофизика</h3><p>Объекты подпрыгивают, отскакивают, качаются, падают «как будто физично», хотя на деле это CSS-анимации.</p><p class="asset-note">Ассеты: 3–10 отдельных объектов, тени, 2–5 классов анимации.</p></div></article>
+          <article class="mechanic"><div><h3>Настольное поле</h3><p>Клетки, кубик, фишки, события. Можно имитировать настолку прямо в браузере.</p><p class="asset-note">Ассеты: поле 20–60 клеток, фишки, кубик, карточки событий.</p></div></article>
+          <article class="mechanic"><div><h3>Рулетка или колесо</h3><p>Колесо выбирает тему, штраф, бонус, тип задания, роль, карту или уровень сложности.</p><p class="asset-note">Ассеты: можно сделать CSS-градиентом. Для красоты — 6–12 секторов и стрелка.</p></div></article>
+          <article class="mechanic"><div><h3>Сундуки с выбором</h3><p>После этапа пользователь выбирает один из нескольких сундуков. Внутри может быть бонус, подсказка, предмет, риск.</p><p class="asset-note">Ассеты: 3–6 сундуков, 2 состояния каждого, 5–20 наград.</p></div></article>
+          <article class="mechanic"><div><h3>Комната, которая наполняется</h3><p>С каждым правильным действием в комнате появляются предметы: книги, растения, лампы, персонажи, детали интерьера.</p><p class="asset-note">Ассеты: 1 фон комнаты, 10–30 предметов на прозрачном фоне.</p></div></article>
+          <article class="mechanic"><div><h3>Финальная сцена-конструктор</h3><p>Все заработанные элементы собираются в персональную финальную картинку: сад, кабинет, поезд, команда, витрина.</p><p class="asset-note">Ассеты: фон, 10–50 слоёв-объектов, правила расположения.</p></div></article>
+          <article class="mechanic"><div><h3>Видео, GIF, WebM как спецэффекты</h3><p>Дым, портал, блеск, фон, короткая победная вставка. Видео лучше использовать как украшение, а игровую логику делать кодом.</p><p class="asset-note">Ассеты: 1–5 коротких эффектов, лучше WebM/MP4; GIF только для простых декоративных циклов.</p></div></article>
+          <article class="mechanic"><div><h3>Ссылки и кнопки как игровая навигация</h3><p>Даже обычные ссылки могут быть дверями, порталами, карточками выбора, вкладками, маршрутом или меню квеста.</p><p class="asset-note">Ассеты: можно без картинок. Для красивой версии — иконки разделов и состояния кнопок.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="assets">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Сколько ассетов готовить</h2>
+          <p class="sub">Примерные объёмы. Можно начать вообще без картинок, на HTML-карточках и CSS. Но чем больше хочется «игровой» атмосферы, тем важнее собрать набор фонов, объектов и состояний.</p>
+        </div>
+        <div class="card" style="overflow:auto">
+          <table class="assets-table">
+            <thead>
+              <tr><th>Тип проекта</th><th>Что входит</th><th>Минимум ассетов</th><th>Комфортный набор</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Интерактивный лонгрид</td><td>Секции, кнопки, карточки, раскрывающиеся блоки, небольшие демо</td><td>0–5</td><td>1 обложка, 6–12 иконок, 2–3 декоративных объекта</td></tr>
+              <tr><td>Карточная игра</td><td>Переворот, пары, сортировка, свайпы, очки</td><td>0–10</td><td>1 рубашка, 20–40 карточек, 4–8 эффектов</td></tr>
+              <tr><td>Квест-комната</td><td>Сцена, предметы, hot spots, инвентарь, замки</td><td>8–15</td><td>1–3 комнаты, 15–30 предметов, 5–10 состояний</td></tr>
+              <tr><td>Карта-путешествие</td><td>Большая карта, точки, уровни, прогресс</td><td>6–12</td><td>1 карта, 20–40 маркеров, герой, 5 фонов уровней</td></tr>
+              <tr><td>Аркада</td><td>Падающие/летящие объекты, таймер, шкала, эффекты</td><td>5–12</td><td>20–40 объектов, 5 эффектов, 3 состояния героя</td></tr>
+              <tr><td>Мини-лабиринт</td><td>Сетка, стены, герой, цель, двери</td><td>0–8</td><td>Плитки пола/стен, герой, ключи, двери, 3–5 сцен</td></tr>
+              <tr><td>Настольная игра</td><td>Поле, фишки, кубик, события, карточки</td><td>8–20</td><td>Поле, 4–6 фишек, 30–60 карточек, экран результата</td></tr>
+              <tr><td>Большой тренажёр</td><td>База заданий, режимы, статистика, ошибки, достижения</td><td>0–10</td><td>Иконки режимов, бейджи, фон, персонаж, прогресс-сцена</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="constructor">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Как собирать механику</h2>
+          <p class="sub">Самый надёжный путь — не просить сразу «сделай красивую игру», а описывать механику как конструктор: данные, сцена, действия, реакция, сохранение.</p>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h3 class="mini-title">Формула промпта</h3>
+            <pre>Создай автономный HTML-файл.
+
+Механика: [что делает пользователь]
+Сцена: [где всё происходит]
+Объекты: [карточки / двери / предметы / персонажи]
+Действие: [клик / свайп / drag-and-drop / ввод]
+Реакция: [что происходит после верного и неверного действия]
+Прогресс: [очки / карта / шкала / коллекция]
+Ассеты: [используй CSS/эмодзи/заглушки или подготовленные картинки]
+Данные: [массив заданий, который легко редактировать]
+Адаптивность: обязательно для телефона и компьютера.
+Файл: всё в одном HTML, без внешних библиотек.</pre>
+          </div>
+          <div class="card">
+            <h3 class="mini-title">Хорошая связка для первой библиотеки</h3>
+            <p>Начать удобно с универсальных модулей, которые потом будут переиспользоваться в разных проектах.</p>
+            <div class="pill-row">
+              <span class="pill">карточки</span>
+              <span class="pill">drag-and-drop</span>
+              <span class="pill">click-to-fill</span>
+              <span class="pill">сцены</span>
+              <span class="pill">модальные окна</span>
+              <span class="pill">инвентарь</span>
+              <span class="pill">прогресс</span>
+              <span class="pill">анимации</span>
+              <span class="pill">localStorage</span>
+            </div>
+            <div class="code-note">Главный принцип: игровые действия должны быть не украшением, а ответом интерфейса на действие человека. Нажал, перетащил, выбрал, ошибся, победил — и мир изменился.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Лонгрид можно редактировать: менять примеры, добавлять свои темы, вставлять картинки, расширять демо и превращать отдельные механики в полноценные шаблоны.</div>
+  </footer>
+
+  <script>
+    function copyPrompt() {
+      const text = document.getElementById('svoyaPrompt').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById('copyStatus').textContent = 'Промпт скопирован';
+        setTimeout(() => document.getElementById('copyStatus').textContent = '', 1800);
+      }).catch(() => {
+        document.getElementById('copyStatus').textContent = 'Не удалось скопировать автоматически';
+      });
+    }
+
+    function flyCardDemo() {
+      const card = document.getElementById('flyCard');
+      card.classList.remove('fly');
+      void card.offsetWidth;
+      card.classList.add('fly');
+    }
+    function resetFlyDemo() {
+      const card = document.getElementById('flyCard');
+      card.classList.remove('fly');
+      card.style.opacity = '';
+    }
+
+    let sceneIndex = 0;
+    function nextScene() {
+      const scenes = document.querySelectorAll('.scene-box');
+      scenes[sceneIndex].classList.remove('active');
+      sceneIndex = (sceneIndex + 1) % scenes.length;
+      scenes[sceneIndex].classList.add('active');
+    }
+
+    let dragged = null;
+    function initDragDemo() {
+      document.querySelectorAll('.drag-card').forEach(card => {
+        card.addEventListener('dragstart', e => {
+          dragged = card;
+          e.dataTransfer.setData('text/plain', card.dataset.kind);
+        });
+      });
+      document.querySelectorAll('.dropzone').forEach(zone => {
+        zone.addEventListener('dragover', e => e.preventDefault());
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          if (!dragged) return;
+          zone.appendChild(dragged);
+          if (dragged.dataset.kind === zone.dataset.accept) zone.classList.add('correct');
+          dragged = null;
+        });
+      });
+    }
+    function resetDragDemo() {
+      const first = document.querySelector('.sortable > div:first-child');
+      document.querySelectorAll('.drag-card').forEach(card => first.appendChild(card));
+      document.querySelectorAll('.dropzone').forEach(zone => zone.classList.remove('correct'));
+    }
+
+    const mazeMap = [
+      [0,0,1,0,0,0,0],
+      [1,0,1,0,1,1,0],
+      [0,0,0,0,0,1,0],
+      [0,1,1,1,0,1,0],
+      [0,0,0,1,0,0,0]
+    ];
+    let hero = {x:0,y:0};
+    const goal = {x:6,y:4};
+    function renderMaze() {
+      const root = document.getElementById('maze');
+      root.innerHTML = '';
+      mazeMap.forEach((row,y) => row.forEach((cell,x) => {
+        const div = document.createElement('div');
+        div.className = 'cell';
+        if (cell === 1) div.classList.add('wall');
+        if (x === goal.x && y === goal.y) { div.classList.add('goal'); div.textContent = '★'; }
+        if (x === hero.x && y === hero.y) { div.classList.add('hero-cell'); div.textContent = '●'; }
+        root.appendChild(div);
+      }));
+    }
+    function moveHero(dx,dy) {
+      const nx = hero.x + dx, ny = hero.y + dy;
+      if (ny < 0 || ny >= mazeMap.length || nx < 0 || nx >= mazeMap[0].length) return;
+      if (mazeMap[ny][nx] === 1) {
+        document.getElementById('mazeStatus').textContent = 'Стена. В настоящей игре здесь мог бы появиться вопрос.';
+        return;
+      }
+      hero = {x:nx,y:ny};
+      renderMaze();
+      document.getElementById('mazeStatus').textContent = (hero.x === goal.x && hero.y === goal.y) ? 'Финиш! Можно открыть следующую сцену.' : 'Двигайтесь дальше.';
+    }
+
+    function showTip(text) {
+      const box = document.getElementById('tipBox');
+      box.textContent = text;
+      box.classList.add('show');
+    }
+
+    let wheelRotation = 0;
+    const wheelOptions = ['бонус', 'сложный вопрос', 'быстрый раунд', 'подсказка', 'обмен', 'секрет'];
+    function spinWheel() {
+      const add = 720 + Math.floor(Math.random() * 720);
+      wheelRotation += add;
+      document.getElementById('wheel').style.transform = `rotate(${wheelRotation}deg)`;
+      const option = wheelOptions[Math.floor(Math.random() * wheelOptions.length)];
+      setTimeout(() => document.getElementById('wheelText').textContent = `Выпало: ${option}.`, 800);
+    }
+
+    let hasKey = false;
+    function takeKey() {
+      hasKey = true;
+      document.getElementById('inventory').innerHTML = '<span class="pill">🗝️ ключ</span>';
+      document.getElementById('doorStatus').textContent = 'Ключ в инвентаре. Теперь дверь можно открыть.';
+    }
+    function openDoor() {
+      document.getElementById('doorStatus').textContent = hasKey ? 'Дверь открыта. В полноценной игре здесь будет переход на новую сцену.' : 'Сначала нужен ключ.';
+    }
+
+    initDragDemo();
+    renderMaze();
+  </script>
+</body>
+</html>
